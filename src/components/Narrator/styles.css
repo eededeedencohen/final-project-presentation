@@ -1,0 +1,543 @@
+/* ============================================================
+   Narrator — "הצגה מודרכת": שכבת במה (לייזר, מונה לחיצות,
+   כתוביות) + פקדי ניגון צפים.
+   ============================================================ */
+
+/* ---------- כפתור הכניסה: משמאל לכפתור ההקלטה ---------- */
+
+.nar-launch {
+  position: fixed;
+  bottom: 14px;
+  right: 234px;
+  z-index: 35;
+  height: 40px;
+  padding: 0 16px 0 14px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-aqua);
+  background: rgba(127, 231, 242, 0.08);
+  border: 1px solid rgba(127, 231, 242, 0.22);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.nar-launch:hover {
+  background: rgba(127, 231, 242, 0.2);
+  transform: scale(1.04);
+}
+
+.nar-launch svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* בזמן ההצגה כרום הניווט של המצגת מפנה מקום */
+.deck--guided .deck-nav,
+.deck--guided .deck-brand,
+.deck--guided .rec-launch,
+.deck--guided .nar-launch {
+  display: none;
+}
+
+/* ---------- שכבת הבמה (1920×1080, מוגדלת יחד עם השקף) ---------- */
+
+.nar-stage-host {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.nar-stage {
+  position: absolute;
+  inset: 0;
+  font-family: var(--font-hebrew);
+}
+
+/* --- מצביע הלייזר: נקודה אדומה שמקיפה את מה שמדברים עליו --- */
+
+.nar-spots {
+  position: absolute;
+  inset: 0;
+}
+
+.nar-spots svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.nar-ring,
+.nar-ring-glow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: narDraw 0.95s cubic-bezier(0.5, 0, 0.3, 1) var(--nd, 0ms) forwards;
+}
+
+.nar-ring {
+  stroke: rgb(255, 45, 45);
+  stroke-width: 6;
+}
+
+.nar-ring-glow {
+  stroke: rgba(255, 45, 45, 0.28);
+  stroke-width: 18;
+}
+
+@keyframes narDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.nar-laser {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgb(255, 60, 60);
+  box-shadow:
+    0 0 0 5px rgba(255, 45, 45, 0.3),
+    0 0 22px 6px rgba(255, 45, 45, 0.75);
+  offset-rotate: 0deg;
+  opacity: 0;
+  animation: narLaser 1.25s cubic-bezier(0.5, 0, 0.3, 1) var(--nd, 0ms) forwards;
+}
+
+@keyframes narLaser {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+
+  6% {
+    opacity: 1;
+  }
+
+  76% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+/* --- מונה הלחיצות: מתי המציג לוחץ --- */
+
+.nar-hud {
+  position: absolute;
+  top: 34px;
+  left: 40px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 24px 12px 18px;
+  border-radius: 40px;
+  font-size: 27px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(6, 24, 43, 0.9);
+  border: 2px solid rgba(127, 231, 242, 0.5);
+  box-shadow: 0 10px 30px rgba(6, 24, 43, 0.35);
+  white-space: nowrap;
+}
+
+.nar-hud b {
+  color: var(--c-aqua);
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin-inline-start: 6px;
+}
+
+.nar-hud.flash {
+  animation: narHudFlash 2.2s ease forwards;
+}
+
+@keyframes narHudFlash {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+
+  10%,
+  72% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+.nar-hud-pulse {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--c-aqua);
+  animation: narClickPop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.nar-hud-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid var(--c-aqua);
+  opacity: 0;
+  animation: narClickRipple 0.75s ease-out;
+}
+
+.nar-mouse {
+  width: 34px;
+  height: 34px;
+}
+
+@keyframes narClickPop {
+  0% {
+    transform: scale(0.7);
+  }
+
+  45% {
+    transform: scale(1.3);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes narClickRipple {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.95;
+  }
+
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+
+/* --- כתוביות: פס מתחת לשקף (ה-Deck מכווץ את הבמה ב---nar-band),
+   כך שהשקף כולו נשאר גלוי. מה שהמציג אומר, מילה-מילה --- */
+
+.nar-subband {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--nar-band, 0px);
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 9vw 4px;
+  pointer-events: none;
+  font-family: var(--font-hebrew);
+}
+
+.nar-sub {
+  font-size: clamp(15px, 1.82vw, 40px);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  color: rgba(232, 244, 248, 0.42);
+  animation: narSubIn 0.22s ease both;
+}
+
+.nar-sub span {
+  transition: color 0.12s linear;
+}
+
+.nar-sub .b {
+  font-weight: 800;
+  color: rgba(127, 231, 242, 0.5);
+}
+
+.nar-sub .said {
+  color: #fff;
+}
+
+.nar-sub .b.said {
+  color: var(--c-aqua);
+}
+
+.nar-sub .now {
+  color: #ffd166;
+}
+
+@keyframes narSubIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- פקדים (בפיקסלים של החלון, לא של הבמה) ---------- */
+
+.nar-catcher {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  cursor: pointer;
+}
+
+.nar-ui {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 36;
+  width: min(820px, calc(100vw - 32px));
+  transform: translate(-50%, -12px);
+  padding: 10px 14px 10px;
+  border-radius: 18px;
+  color: var(--c-dark-text);
+  background: rgba(5, 15, 30, 0.93);
+  border: 1px solid var(--c-dark-line);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.nar-ui.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.nar-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.nar-bar button {
+  min-width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  color: var(--c-aqua);
+  transition: background 0.2s ease;
+}
+
+.nar-bar button:hover {
+  background: rgba(127, 231, 242, 0.16);
+}
+
+.nar-bar svg {
+  width: 20px;
+  height: 20px;
+}
+
+.nar-bar .nar-play {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #04121e;
+  background: var(--grad-brand);
+}
+
+.nar-bar .nar-play:hover {
+  background: var(--grad-brand);
+  filter: brightness(1.1);
+}
+
+.nar-bar .nar-text-btn {
+  padding: 0 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--c-dark-muted);
+  border: 1px solid transparent;
+}
+
+.nar-bar .nar-text-btn.active {
+  color: var(--c-aqua);
+  border-color: rgba(127, 231, 242, 0.4);
+  background: rgba(127, 231, 242, 0.08);
+}
+
+.nar-sep {
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: var(--c-dark-line);
+}
+
+.nar-time {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
+  color: var(--c-dark-muted);
+  margin-inline-end: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nar-track {
+  position: relative;
+  height: 8px;
+  margin: 10px 4px 8px;
+  border-radius: 4px;
+  background: rgba(127, 231, 242, 0.14);
+  cursor: pointer;
+}
+
+.nar-track-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--grad-brand);
+}
+
+.nar-mark {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 14px;
+  background: rgba(232, 244, 248, 0.38);
+}
+
+.nar-mark.cur {
+  background: #ffd166;
+}
+
+.nar-where {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 12.5px;
+  color: var(--c-dark-text);
+}
+
+.nar-keys {
+  color: var(--c-dark-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- מושהה / סוף --- */
+
+.nar-paused {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  pointer-events: none;
+  background: rgba(4, 10, 20, 0.28);
+}
+
+.nar-paused-icon {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(5, 15, 30, 0.82);
+  border: 2px solid rgba(127, 231, 242, 0.55);
+}
+
+.nar-paused-icon svg {
+  width: 48px;
+  height: 48px;
+}
+
+.nar-paused-text {
+  padding: 6px 18px;
+  border-radius: 16px;
+  font-size: 16px;
+  color: var(--c-dark-text);
+  background: rgba(5, 15, 30, 0.82);
+}
+
+.nar-end {
+  position: absolute;
+  inset: 0;
+  z-index: 37;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 10, 20, 0.6);
+  animation: fxFade 0.3s ease both;
+}
+
+.nar-end-card {
+  padding: 32px 44px;
+  border-radius: var(--radius-l);
+  text-align: center;
+  color: var(--c-dark-text);
+  background: var(--c-dark-bg-2);
+  border: 1px solid var(--c-dark-line);
+  box-shadow: var(--shadow-3);
+}
+
+.nar-end-card h3 {
+  font-size: 26px;
+  margin-bottom: 6px;
+}
+
+.nar-end-card p {
+  color: var(--c-dark-muted);
+  margin-bottom: 22px;
+}
+
+.nar-end-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.nar-end-actions button {
+  padding: 10px 22px;
+  border-radius: 22px;
+  font-weight: 700;
+  color: #04121e;
+  background: var(--grad-brand);
+}
+
+.nar-end-actions button.ghost {
+  color: var(--c-aqua);
+  background: none;
+  border: 1px solid rgba(127, 231, 242, 0.4);
+}
+
+/* ---------- מצב הקלטה לסרטון: רק השקף ושכבת ההצגה ---------- */
+
+.deck--rec .deck-nav,
+.deck--rec .deck-brand,
+.deck--rec .rec-launch,
+.deck--rec .nar-launch,
+.deck--rec .notes-overlay {
+  display: none !important;
+}
+
+.deck--rec,
+.deck--rec * {
+  cursor: none !important;
+}

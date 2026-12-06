@@ -2,3 +2,8 @@ node_modules/
 dist/
 *.local
 .DS_Store
+# מפתחות API (הקלטת הקריינות)
+config.env
+.env
+# סרטון ההצגה המודרכת - נוצר מחדש עם tools/narration/record.py
+*.mp4

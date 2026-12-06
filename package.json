@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "narration": "node tools/narration/generate.mjs"
   },
   "dependencies": {
     "@fontsource-variable/heebo": "^5.2.5",
